@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Wallet — Sistema Completo</title>
+
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial,sans-serif;background:#0b1020;color:#e7eaf6}
+header{padding:16px 20px;background:linear-gradient(90deg,#111b3a,#0b1020);border-bottom:1px solid #1f2a52;position:sticky;top:0;z-index:2}
+h1{margin:0;font-size:24px}
+header p{margin:4px 0 12px;color:#9fb0e0}
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav .right{margin-left:auto}
+button{background:#243269;color:#fff;border:1px solid #4155a7;padding:10px 14px;border-radius:14px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+button.danger{background:#5c2430;border-color:#b04c5f}
+main{padding:20px;max-width:1100px;margin:0 auto}
+.tab{display:none}
+.tab.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.grid.two{grid-template-columns:1fr}}
+.card{background:#111937;border:1px solid #1f2954;border-radius:18px;padding:16px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+label{display:block;margin:8px 0}
+input,select{width:100%;padding:10px;border-radius:12px;border:1px solid #2b3872;background:#0a1433;color:#e7eaf6}
+h2{margin-top:0}
+h3{margin:.2rem 0 .6rem}
+.muted{color:#89a0de;font-size:.9em}
+.list{display:grid;gap:8px;margin-top:8px}
+.item{border:1px solid #1f2954;border-radius:14px;padding:10px;background:#0a1433;margin-bottom:10px}
+.kv{display:flex;gap:10px;flex-wrap:wrap}
+.kv span{background:#101a3a;padding:4px 8px;border-radius:10px;border:1px solid #223170}
+.table{width:100%;border-collapse:collapse}
+.table td,.table th{border-bottom:1px solid #223170;padding:8px;text-align:left}
+.badge{padding:4px 8px;border-radius:999px;border:1px solid #223170;background:#101a3a}
+.badge.paid{background:#11351d;border-color:#2c6a3f}
+.badge.unpaid{background:#3a1a1a;border-color:#8a3b3b}
+footer{padding:20px;text-align:center;color:#89a0de}
+
+.container{max-width:900px;margin:20px auto;background:#111937;padding:30px;border-radius:20px}
+.history{margin-top:40px}
+.qrCodeContainer{text-align:center;margin-top:30px}
+#downloadQR{display:none;margin-top:15px;padding:10px 20px;background:#28a745;color:white;border:none;border-radius:8px}
+#adminLogin,#adminPanel{display:none}
+</style>
+
+</head>
+<body>
+
+<header>
+<h1>School Wallet</h1>
+<p>Sistema completo — Matrícula, Propinas, Carteira e Pagamentos</p>
+
+<nav>
+<button class="tab-btn" data-tab="tab-admin">Admin</button>
+<button class="tab-btn" data-tab="tab-students">Estudantes</button>
+<button class="tab-btn" data-tab="tab-invoices">Propinas</button>
+<button class="tab-btn" data-tab="tab-wallet">Carteira</button>
+<button class="tab-btn" data-tab="tab-payments">Pagamentos</button>
+</nav>
+</header>
+
+<main>
+
+<section id="tab-payments" class="tab active">
+<h2>Pagamentos</h2>
+
+<div class="container" id="studentPage">
+
+<form id="paymentForm">
+
+<label>Nome</label>
+<input type="text" id="studentName" required>
+
+<label>Curso</label>
+<select id="course" required>
+<option value="">Selecione</option>
+<option value="informatica">Informática</option>
+<option value="eletricidade">Eletricidade</option>
+<option value="recursos_humanos">Recursos Humanos</option>
+<option value="gestao_empresarial">Gestão Empresarial</option>
+<option value="contabilidade">Contabilidade</option>
+</select>
+
+<label>Tipo</label>
+<select id="typePayment">
+<option value="propina">Propina</option>
+<option value="matricula">Matrícula</option>
+<option value="confirmacao">Confirmação</option>
+</select>
+
+<label>Método</label>
+<select id="paymentMethod">
+<option value="multicaixa">Multicaixa</option>
+<option value="unitel_money">Unitel Money</option>
+</select>
+
+<label>Valor</label>
+<input type="number" id="amount" required>
+
+<button type="submit">Pagar</button>
+
+</form>
+
+<div class="qrCodeContainer" id="qrCodeContainer"></div>
+<button id="downloadQR">Baixar QR</button>
+
+<div class="history">
+<h3>Histórico</h3>
+<div id="paymentHistory"></div>
+</div>
+
+<button onclick="showAdminLogin()">Login ADM</button>
+
+</div>
+
+<div class="container" id="adminLogin">
+<h3>Login ADM</h3>
+<input type="text" id="adminUser">
+<input type="password" id="adminPass">
+<button onclick="loginAdmin()">Entrar</button>
+<button onclick="backToStudent()">Voltar</button>
+</div>
+
+<div class="container" id="adminPanel">
+<h3>Painel ADM</h3>
+<button onclick="iniciarLeitor()">Escanear QR</button>
+<div id="reader"></div>
+<p id="resultadoQR"></p>
+<div id="allPayments"></div>
+<button onclick="backToStudent()">Sair</button>
+</div>
+
+</section>
+
+</main>
+
+<footer>
+<small>© Xpace — Sistema Completo</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<script>
+let payments=JSON.parse(localStorage.getItem('payments'))||[]
+const paymentHistory=document.getElementById('paymentHistory')
+const qrContainer=document.getElementById('qrCodeContainer')
+const downloadQRBtn=document.getElementById('downloadQR')
+const paymentForm=document.getElementById('paymentForm')
+
+paymentForm.addEventListener('submit',function(e){
+e.preventDefault()
+const name=document.getElementById('studentName').value
+const course=document.getElementById('course').value
+const type=document.getElementById('typePayment').value
+const method=document.getElementById('paymentMethod').value
+const amount=document.getElementById('amount').value
+
+const newPayment={name,course,type,method,amount,status:'Pendente'}
+payments.push(newPayment)
+localStorage.setItem('payments',JSON.stringify(payments))
+updateHistory()
+
+qrContainer.innerHTML=''
+const canvas=document.createElement('canvas')
+QRCode.toCanvas(canvas,`${name}|${course}|${type}|${method}|${amount}`,{width:200})
+qrContainer.appendChild(canvas)
+downloadQRBtn.style.display='block'
+downloadQRBtn.onclick=function(){
+const link=document.createElement('a')
+link.href=canvas.toDataURL("image/png")
+link.download=`${name}_QRCode.png`
+link.click()
+}
+
+paymentForm.reset()
+})
+
+function updateHistory(){
+paymentHistory.innerHTML=''
+payments.forEach(p=>{
+const div=document.createElement('div')
+div.className='item'
+div.innerHTML=`${p.name} - ${p.course} - ${p.type} - ${p.amount} Kz - ${p.status}`
+paymentHistory.appendChild(div)
+})
+}
+
+function showAdminLogin(){
+document.getElementById('studentPage').style.display='none'
+document.getElementById('adminLogin').style.display='block'
+}
+
+function backToStudent(){
+document.getElementById('studentPage').style.display='block'
+document.getElementById('adminLogin').style.display='none'
+document.getElementById('adminPanel').style.display='none'
+}
+
+function loginAdmin(){
+if(adminUser.value==='admin'&&adminPass.value==='1234'){
+document.getElementById('adminLogin').style.display='none'
+document.getElementById('adminPanel').style.display='block'
+showAdminPayments()
+}
+}
+
+function showAdminPayments(){
+const allDiv=document.getElementById('allPayments')
+allDiv.innerHTML=''
+payments.forEach((p,i)=>{
+const div=document.createElement('div')
+div.className='item'
+div.innerHTML=`${p.name} - ${p.course} - ${p.type} - ${p.amount} Kz - ${p.status}`
+
+const btn=document.createElement('button')
+btn.innerText='Confirmar'
+btn.onclick=function(){
+payments[i].status='Confirmado'
+localStorage.setItem('payments',JSON.stringify(payments))
+showAdminPayments()
+updateHistory()
+}
+if(p.status==='Confirmado'){btn.disabled=true;btn.innerText='Confirmado'}
+div.appendChild(btn)
+allDiv.appendChild(div)
+})
+}
+
+function iniciarLeitor(){
+const scanner=new Html5Qrcode("reader")
+scanner.start({facingMode:"environment"},{fps:10,qrbox:250},
+(decodedText)=>{
+payments.forEach(p=>{
+if(decodedText.includes(p.name)&&decodedText.includes(p.amount)){p.status="Confirmado"}
+})
+localStorage.setItem('payments',JSON.stringify(payments))
+showAdminPayments()
+updateHistory()
+scanner.stop()
+})
+}
+
+updateHistory()
+</script>
+
+</body>
+</html>
